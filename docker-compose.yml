@@ -1,0 +1,27 @@
+services:
+  hybrid-rag-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hybrid-rag-engine
+    ports:
+      - "8000:8000"
+    environment:
+      HYBRID_RAG_EMBEDDING_PROVIDER: hash
+      HYBRID_RAG_SYNTHESIZER_PROVIDER: local
+      HYBRID_RAG_RERANKER_PROVIDER: heuristic
+      HYBRID_RAG_STORAGE_BACKEND: sqlite
+      HYBRID_RAG_STORAGE_PATH: /app/data/snapshots/hybrid_rag.db
+      HYBRID_RAG_CORPUS_AUTOLOAD_DIR: /app/data/sample_corpus
+      HYBRID_RAG_DEFAULT_COLLECTION: enterprise_docs
+    volumes:
+      - rag_snapshots:/app/data/snapshots
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  rag_snapshots:
